@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TextureAtlas>
+  <Texture>images/atlas</Texture>
+  <Regions>
+    <Region name="paddle" x="0" y="0" width="16" height="96"/>
+    <Region name="ball" x="18" y="0" width="16" height="16"/>
+  </Regions>
+  <Animations/>
+</TextureAtlas>
