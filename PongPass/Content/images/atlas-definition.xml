@@ -2,8 +2,12 @@
 <TextureAtlas>
   <Texture>images/atlas</Texture>
   <Regions>
-    <Region name="paddle" x="0" y="0" width="16" height="96"/>
-    <Region name="ball" x="18" y="0" width="16" height="16"/>
+    <Region name="speed_boost" x="0" y="97" width="20" height="20" />
+    <Region name="slow_down" x="17" y="0" width="20" height="20" />
+    <Region name="multi_ball" x="17" y="38" width="18" height="17" />
+    <Region name="double_points" x="17" y="21" width="20" height="16" />
+    <Region name="paddle" x="0" y="0" width="16" height="96" />
+    <Region name="ball" x="17" y="56" width="16" height="16" />
   </Regions>
-  <Animations/>
+  <Animations />
 </TextureAtlas>

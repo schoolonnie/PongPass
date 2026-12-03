@@ -45,6 +45,7 @@ public class Builder : ContentBuilder
         var content = new ContentCollection();
 
         content.Include<WildcardRule>("audio/hit.wav");
+        content.Include<WildcardRule>("audio/ui.wav");
         content.IncludeCopy<WildcardRule>("images/atlas-definition.xml");
         content.Include<WildcardRule>("images/atlas.png");
 

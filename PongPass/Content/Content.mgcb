@@ -20,6 +20,13 @@
 /processorParam:Version=3.8.6.1
 /build:audio/hit.wav
 
+#begin audio/ui.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:audio/ui.wav
+
 #begin images/atlas-definition.xml
 /copy:images/atlas-definition.xml
 

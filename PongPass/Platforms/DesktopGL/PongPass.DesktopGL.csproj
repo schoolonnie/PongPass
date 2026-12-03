@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- App name, identity and version come from ..\..\Resources\Identity.props. -->
-  <Import Project="..\..\Resources\Identity.props" />
+  <Import Project="../../Resources/Identity.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -33,7 +33,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\MonoGameLibrary\MonoGameLibrary.csproj" />
   </ItemGroup>
-  <Import Project="..\..\Content\BuildContent.targets" />
+  <ItemGroup>
+    <PackageReference Include="Gum.MonoGame" Version="2026.11.2.1" />
+  </ItemGroup>
+  <Import Project="../../Content/BuildContent.targets" />
   <!-- Generates Info.plist for a hand-packaged macOS .app bundle, when building for macOS. -->
-  <Import Project="..\..\Resources\macOS\MacBundle.targets" Condition="$(RuntimeIdentifier.StartsWith('osx'))" />
+  <Import Project="../../Resources/macOS/MacBundle.targets" Condition="$(RuntimeIdentifier.StartsWith('osx'))" />
 </Project>
