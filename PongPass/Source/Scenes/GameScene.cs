@@ -2,14 +2,9 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
-using Gum.DataTypes;
-using Gum.Wireframe;
-using Gum.Forms.Controls;
-using Gum.GueDeriving;
 using MonoGameLibrary;
 using MonoGameLibrary.Scenes;
 using MonoGameLibrary.Graphics;
-using MonoGameLibrary.Audio;
 using PongPass.GameObjects;
 using PongPass.UI;
 
@@ -28,7 +23,8 @@ public class GameScene : Scene
         SpeedBoost,
         SlowDown,
         MultiBall,
-        DoublePoints
+        DoublePoints,
+        Wall
     }
 	private GameState _gameState;
     private bool _previousExitOnEscape;
@@ -38,12 +34,11 @@ public class GameScene : Scene
 	private List<Ball> _balls;
     private List<Ball> _pendingBalls;
     private int _score;
+    private int _highScore;
     private List<Modifier> _modifiers;
     private Random _random;
     private float _modifierSpawnTimer;
-    private Panel _pausePanel;
-    private Button _resumeButton;
-    private SoundEffect _uiSoundEffect;
+    private GameSceneUI _gameSceneUI;
     private const float ModifierSpawnInterval = 30f; // seconds
     private const int PointsPerHit = 20; // points awarded for hitting the ball
     private const int PointsPerMiss = 100; // points deducted for missing the ball
@@ -57,6 +52,7 @@ public class GameScene : Scene
         _random = new Random();
         _modifiers = new List<Modifier>();
         _score = 100;
+        _highScore = 0;
         _modifierSpawnTimer = 0f;
         _pendingBalls = new List<Ball>();
         InitializeUI();
@@ -74,10 +70,9 @@ public class GameScene : Scene
         Sprite paddleSprite = atlas.CreateSprite("paddle");
 
         SoundEffect hitSound = Core.Content.Load<SoundEffect>("audio/hit");
-        _uiSoundEffect = Core.Content.Load<SoundEffect>("audio/ui");
 
-        _leftPaddle = new Paddle(paddleSprite, new Vector2(50, Core.GraphicsDevice.Viewport.Height / 2 - 50), 300f);
-        _rightPaddle = new Paddle(paddleSprite, new Vector2(Core.GraphicsDevice.Viewport.Width - 50 - paddleSprite.Width, Core.GraphicsDevice.Viewport.Height / 2 - 50), 300f);
+        _leftPaddle = new Paddle(paddleSprite, new Vector2(50, Core.GraphicsDevice.Viewport.Height / 2 - 50), _paddleSpeed);
+        _rightPaddle = new Paddle(paddleSprite, new Vector2(Core.GraphicsDevice.Viewport.Width - 50 - paddleSprite.Width, Core.GraphicsDevice.Viewport.Height / 2 - 50), _paddleSpeed);
         _balls = new List<Ball>
         {
             new Ball(atlas.CreateSprite("ball"), new Vector2(Core.GraphicsDevice.Viewport.Width / 2, Core.GraphicsDevice.Viewport.Height / 2), 200f, hitSound)
@@ -87,7 +82,7 @@ public class GameScene : Scene
 	public override void Update(GameTime gameTime)
 	{
         // Ensure the UI is always updated
-        Gum.GumService.Default.Update(gameTime);
+        _gameSceneUI.Update(gameTime);
 
         // If the game is in a game over state, immediately return back
         // here.
@@ -145,9 +140,8 @@ public class GameScene : Scene
         {
             modifier.Draw();
         }
-        // Draw the Gum UI
-        Gum.GumService.Default.Draw();
         Core.SpriteBatch.End();
+        _gameSceneUI.Draw();
 	}
 
     private void UpdateModifiers(GameTime gameTime)
@@ -196,7 +190,15 @@ public class GameScene : Scene
         int y = _random.Next(100, Core.GraphicsDevice.Viewport.Height - 100);
         Vector2 position = new Vector2(x, y);
 
-        // Create a new modifier (you can create different types of modifiers)
+        TextureAtlas atlas = TextureAtlas.FromFile(Core.Content, "images/atlas-definition.xml");
+        if (type == ModifierType.Wall)
+        {
+            Sprite wallSprite = atlas.CreateSprite("paddle");
+            wallSprite.Color = Color.DarkGray;
+            _modifiers.Add(new ModWall(wallSprite, position, ModifierLifespan + 20f)); // Wall lasts longer than other modifiers
+            return;
+        }
+
         string modifierName = type switch
         {
             ModifierType.SpeedBoost => "speed_boost",
@@ -205,7 +207,6 @@ public class GameScene : Scene
             ModifierType.DoublePoints => "double_points",
             _ => throw new ArgumentOutOfRangeException()
         };
-        TextureAtlas atlas = TextureAtlas.FromFile(Core.Content, "images/atlas-definition.xml");
         Sprite modifierSprite = atlas.CreateSprite(modifierName);
         modifierSprite.Scale = new Vector2(2f, 2f);
         switch (type)
@@ -245,6 +246,14 @@ public class GameScene : Scene
                 _score -= PointsPerMiss;
             }
         }
+
+        if (_score > _highScore)
+        {
+            _highScore = _score;
+        }
+
+        _gameSceneUI.UpdateScoreText(_score);
+        _gameSceneUI.UpdateHighScoreText(_highScore);
     }
 
     private void HandleMissedBalls()
@@ -271,12 +280,12 @@ public class GameScene : Scene
         if (_gameState == GameState.Playing)
         {
             _gameState = GameState.Paused;
-            PauseGame();
+            _gameSceneUI.ShowPausePanel();
         }
         else if (_gameState == GameState.Paused)
         {
             _gameState = GameState.Playing;
-            _pausePanel.IsVisible = false;
+            _gameSceneUI.HidePausePanel();
         }
     }
 
@@ -284,6 +293,14 @@ public class GameScene : Scene
     {
         // adjust speed at a constant rate based on score
         _paddleSpeed = 300f + (_score * 0.1f);
+        _leftPaddle.SetSpeed(_paddleSpeed);
+        _rightPaddle.SetSpeed(_paddleSpeed);
+
+        float ballSpeed = 200f + (_score * 0.1f);
+        foreach (var ball in _balls)
+        {
+            ball.SetBaseSpeed(ballSpeed);
+        }
     }
 
     private void CheckGameOver()
@@ -291,83 +308,34 @@ public class GameScene : Scene
         if (_score <= 0)
         {
             _gameState = GameState.GameOver;
+            _gameSceneUI.ShowGameOverPanel();
         }
-    }
-    private void PauseGame()
-    {
-        // Make the pause panel UI element visible.
-        _pausePanel.IsVisible = true;
-
-        // Set the resume button to have focus
-        _resumeButton.IsFocused = true;
-    }
-    private void CreatePausePanel()
-    {
-        _pausePanel = new Panel();
-        _pausePanel.Anchor(Anchor.Center);
-        _pausePanel.WidthUnits = DimensionUnitType.Absolute;
-        _pausePanel.HeightUnits = DimensionUnitType.Absolute;
-        _pausePanel.Height = 70;
-        _pausePanel.Width = 264;
-        _pausePanel.IsVisible = false;
-        _pausePanel.AddToRoot();
-
-        var background = new Gum.GueDeriving.RectangleRuntime();
-        background.IsFilled = true;
-        background.StrokeWidth = 0;
-        background.Dock(Dock.Fill);
-        background.FillColor = Color.DarkBlue;
-        _pausePanel.AddChild(background);
-
-        var textInstance = new Gum.GueDeriving.TextRuntime();
-        textInstance.Text = "PAUSED";
-        textInstance.X = 10f;
-        textInstance.Y = 10f;
-        _pausePanel.AddChild(textInstance);
-
-        _resumeButton = new Button();
-        _resumeButton.Text = "RESUME";
-        _resumeButton.Anchor(Anchor.BottomLeft);
-        _resumeButton.X = 9f;
-        _resumeButton.Y = -9f;
-        _resumeButton.Width = 80;
-        _resumeButton.Click += HandleResumeButtonClicked;
-        _pausePanel.AddChild(_resumeButton);
-
-        var quitButton = new Button();
-        quitButton.Text = "QUIT";
-        quitButton.Anchor(Anchor.BottomRight);
-        quitButton.X = -9f;
-        quitButton.Y = -9f;
-        quitButton.Width = 80;
-        quitButton.Click += HandleQuitButtonClicked;
-
-        _pausePanel.AddChild(quitButton);
     }
 
     private void HandleResumeButtonClicked(object sender, EventArgs e)
     {
-        // A UI interaction occurred, play the sound effect
-        Core.Audio.PlaySoundEffect(_uiSoundEffect);
-
-        // Make the pause panel invisible to resume the game.
-        _pausePanel.IsVisible = false;
         _gameState = GameState.Playing;
     }
 
     private void HandleQuitButtonClicked(object sender, EventArgs e)
     {
-        // A UI interaction occurred, play the sound effect
-        Core.Audio.PlaySoundEffect(_uiSoundEffect);
-
-        // Go back to the title scene.
         Core.ChangeScene(new TitleScene());
+    }
+
+    private void HandleRetryButtonClicked(object sender, EventArgs e)
+    {
+        Core.ChangeScene(new GameScene());
     }
 
     private void InitializeUI()
     {
         Gum.GumService.Default.Root.Children.Clear();
 
-        CreatePausePanel();
+        _gameSceneUI = new GameSceneUI();
+        _gameSceneUI.ResumeButtonClick += HandleResumeButtonClicked;
+        _gameSceneUI.QuitButtonClick += HandleQuitButtonClicked;
+        _gameSceneUI.RetryButtonClick += HandleRetryButtonClicked;
+        _gameSceneUI.UpdateScoreText(_score);
+        _gameSceneUI.UpdateHighScoreText(_highScore);
     }
 }

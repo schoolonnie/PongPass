@@ -14,6 +14,7 @@ public class GameSceneUI : ContainerRuntime
 {
     // The string format to use when updating the text for the score display.
     private static readonly string s_scoreFormat = "SCORE: {0:D6}";
+    private static readonly string s_highScoreFormat = "HIGH SCORE: {0:D6}";
 
     // The sound effect to play for auditory feedback of the user interface.
     private SoundEffect _uiSoundEffect;
@@ -33,6 +34,8 @@ public class GameSceneUI : ContainerRuntime
     private Button _retryButton;
     // The text runtime used to display the players score on the game screen.
     private TextRuntime _scoreText;
+    private TextRuntime _highScoreText;
+    private TextRuntime _gameOverHighScoreText;
     /// <summary>
     /// Event invoked when the Resume button on the Pause panel is clicked.
     /// </summary>
@@ -61,6 +64,9 @@ public class GameSceneUI : ContainerRuntime
         _scoreText = CreateScoreText();
         AddChild(_scoreText);
 
+        _highScoreText = CreateHighScoreText();
+        AddChild(_highScoreText);
+
         // Create the Pause panel that is displayed when the game is paused and
         // add it as a child to this container
         _pausePanel = CreatePausePanel();
@@ -79,10 +85,21 @@ public class GameSceneUI : ContainerRuntime
         text.WidthUnits = DimensionUnitType.RelativeToChildren;
         text.X = 20.0f;
         text.Y = 5.0f;
-        text.UseCustomFont = true;
-        text.CustomFontFile = @"fonts/04b_30.fnt";
         text.FontScale = 0.25f;
         text.Text = string.Format(s_scoreFormat, 0);
+
+        return text;
+    }
+
+    private TextRuntime CreateHighScoreText()
+    {
+        TextRuntime text = new TextRuntime();
+        text.Anchor(Gum.Wireframe.Anchor.TopRight);
+        text.WidthUnits = DimensionUnitType.RelativeToChildren;
+        text.X = -20.0f;
+        text.Y = 5.0f;
+        text.FontScale = 0.25f;
+        text.Text = string.Format(s_highScoreFormat, 0);
 
         return text;
     }
@@ -104,8 +121,6 @@ public class GameSceneUI : ContainerRuntime
 
         TextRuntime text = new TextRuntime();
         text.Text = "PAUSED";
-        text.UseCustomFont = true;
-        text.CustomFontFile = "fonts/04b_30.fnt";
         text.FontScale = 0.5f;
         text.X = 10.0f;
         text.Y = 10.0f;
@@ -143,7 +158,7 @@ public class GameSceneUI : ContainerRuntime
         panel.WidthUnits = DimensionUnitType.Absolute;
         panel.HeightUnits = DimensionUnitType.Absolute;
         panel.Width = 264.0f;
-        panel.Height = 70.0f;
+        panel.Height = 90.0f;
         panel.IsVisible = false;
 
         RectangleRuntime background = new RectangleRuntime();
@@ -154,12 +169,18 @@ public class GameSceneUI : ContainerRuntime
         TextRuntime text = new TextRuntime();
         text.Text = "GAME OVER";
         text.WidthUnits = DimensionUnitType.RelativeToChildren;
-        text.UseCustomFont = true;
-        text.CustomFontFile = "fonts/04b_30.fnt";
         text.FontScale = 0.5f;
         text.X = 10.0f;
         text.Y = 10.0f;
         panel.AddChild(text);
+
+        _gameOverHighScoreText = new TextRuntime();
+        _gameOverHighScoreText.Text = "HIGH SCORE: 000000";
+        _gameOverHighScoreText.WidthUnits = DimensionUnitType.RelativeToChildren;
+        _gameOverHighScoreText.FontScale = 0.25f;
+        _gameOverHighScoreText.X = 10.0f;
+        _gameOverHighScoreText.Y = 30.0f;
+        panel.AddChild(_gameOverHighScoreText);
 
         _retryButton = new Button();
         _retryButton.Text = "RETRY";
@@ -246,6 +267,16 @@ public class GameSceneUI : ContainerRuntime
     public void UpdateScoreText(int score)
     {
         _scoreText.Text = string.Format(s_scoreFormat, score);
+    }
+
+    /// <summary>
+    /// Updates the text on the high score display.
+    /// </summary>
+    /// <param name="highScore">The high score to display.</param>
+    public void UpdateHighScoreText(int highScore)
+    {
+        _highScoreText.Text = string.Format(s_highScoreFormat, highScore);
+        _gameOverHighScoreText.Text = string.Format(s_highScoreFormat, highScore);
     }
 
     /// <summary>

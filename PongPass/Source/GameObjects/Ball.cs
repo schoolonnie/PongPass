@@ -22,6 +22,7 @@ public class Ball
     private const float SlowDownMultiplier = 0.5f;
     private Sprite _sprite;
     private Vector2 _position;
+    private Vector2 _previousPosition;
     private Vector2 _velocity;
     private float _baseSpeed;
     private float _speed;
@@ -74,6 +75,12 @@ public class Ball
         RefreshSpeed();
     }
 
+    public void SetBaseSpeed(float speed)
+    {
+        _baseSpeed = speed;
+        RefreshSpeed();
+    }
+
     public void Update(
         GameTime gameTime,
         Paddle leftPaddle,
@@ -99,30 +106,32 @@ public class Ball
         UpdateAim(gameTime, leftAimUp, leftAimDown, rightAimUp, rightAimDown);
 
         // Update the ball's position based on its velocity and speed
+        _previousPosition = _position;
         _position += _velocity * _speed * (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        // Check for collisions with the screen top and bottom boundaries and reverse direction if necessary
-        if (_position.Y < 0 || _position.Y + _sprite.Height > Core.GraphicsDevice.Viewport.Height)
+        // Keep the ball inside the screen and bounce it away from the boundary.
+        if (_position.Y < 0)
         {
-            _velocity.Y *= -1; // Reverse vertical direction
+            _position.Y = 0;
+            _velocity.Y = MathF.Abs(_velocity.Y);
+        }
+        else if (_position.Y + _sprite.Height > Core.GraphicsDevice.Viewport.Height)
+        {
+            _position.Y = Core.GraphicsDevice.Viewport.Height - _sprite.Height;
+            _velocity.Y = -MathF.Abs(_velocity.Y);
         }
 
-
-        // Check for collisions with the left paddle
-        if (Bounds.Intersects(leftPaddle.Bounds))
+        // Resolve paddle hits only when the ball is moving toward that paddle.
+        if (_velocity.X < 0 && ResolvePaddleCollision(_previousPosition, leftPaddle.Bounds, movingLeft: true))
         {
-            _velocity.X *= -1; // Reverse horizontal direction
             _aimingPlayer = AimingPlayer.Left;
-            _hitSound.Play(); // Play hit sound
+            _hitSound.Play();
             HitPaddle = true;
         }
-
-        // Check for collisions with the right paddle
-        if (Bounds.Intersects(rightPaddle.Bounds))
+        else if (_velocity.X > 0 && ResolvePaddleCollision(_previousPosition, rightPaddle.Bounds, movingLeft: false))
         {
-            _velocity.X *= -1; // Reverse horizontal direction
             _aimingPlayer = AimingPlayer.Right;
-            _hitSound.Play(); // Play hit sound
+            _hitSound.Play();
             HitPaddle = true;
         }
 
@@ -141,6 +150,53 @@ public class Ball
             _aimingPlayer = AimingPlayer.None;
         }
 
+    }
+
+    public bool BounceOffObstacle(Rectangle obstacleBounds)
+    {
+        if (_velocity.X == 0)
+        {
+            return false;
+        }
+
+        bool movingLeft = _velocity.X < 0;
+        if (!ResolvePaddleCollision(_previousPosition, obstacleBounds, movingLeft))
+        {
+            return false;
+        }
+
+        _hitSound.Play();
+        return true;
+    }
+
+    private bool ResolvePaddleCollision(Vector2 previousPosition, Rectangle paddleBounds, bool movingLeft)
+    {
+        Rectangle ballBounds = Bounds;
+        bool overlapsPaddle = ballBounds.Intersects(paddleBounds);
+        bool crossedPaddleFace = movingLeft
+            ? previousPosition.X >= paddleBounds.Right && ballBounds.Left <= paddleBounds.Right
+            : previousPosition.X + _sprite.Width <= paddleBounds.Left && ballBounds.Right >= paddleBounds.Left;
+        bool overlapsVertically =
+            _position.Y < paddleBounds.Bottom &&
+            _position.Y + _sprite.Height > paddleBounds.Top;
+
+        if (!overlapsVertically || (!overlapsPaddle && !crossedPaddleFace))
+        {
+            return false;
+        }
+
+        if (movingLeft)
+        {
+            _position.X = paddleBounds.Right;
+            _velocity.X = MathF.Abs(_velocity.X);
+        }
+        else
+        {
+            _position.X = paddleBounds.Left - _sprite.Width;
+            _velocity.X = -MathF.Abs(_velocity.X);
+        }
+
+        return true;
     }
 
     public void Draw()

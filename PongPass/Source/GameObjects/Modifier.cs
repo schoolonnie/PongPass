@@ -43,7 +43,7 @@ public class Modifier
         _lifespan -= (float)gameTime.ElapsedGameTime.TotalSeconds;
     }
 
-    public void Update(GameTime gameTime, Ball ball)
+    public virtual void Update(GameTime gameTime, Ball ball)
     {
         if (IsExpired)
             return;

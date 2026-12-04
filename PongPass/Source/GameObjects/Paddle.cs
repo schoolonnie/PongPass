@@ -21,6 +21,11 @@ public class Paddle
         _speed = speed;
     }
 
+    public void SetSpeed(float speed)
+    {
+        _speed = speed;
+    }
+
     public void MoveUp(GameTime gameTime)
     {
         _position.Y -= _speed * (float)gameTime.ElapsedGameTime.TotalSeconds;
