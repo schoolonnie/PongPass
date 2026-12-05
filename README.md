@@ -31,8 +31,8 @@ Modifiers will appear as sort of temporary power-ups, but you may not like what 
 Walls may also appear to bounce the ball back.
 
 Controls:
-    Left Paddle: W,S or Left-Stick on gamepad
-    Right Paddle: Up Arrow, Down Arrow or Right-Stick on gamepad
+- Left Paddle: W,S or Left-Stick on gamepad
+- Right Paddle: Up Arrow, Down Arrow or Right-Stick on gamepad
 
 I wrote this game in a quick 2-week sprint to test some MonoGame usage knowledge.
 
