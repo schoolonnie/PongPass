@@ -46,8 +46,10 @@ public class GameScene : Scene
 
 	public override void Initialize()
     {
+        // Make sure game pauses on esc, not exit
         _previousExitOnEscape = Core.ExitOnEscape;
         Core.ExitOnEscape = false;
+        // Initialize game
         base.Initialize();
         _random = new Random();
         _modifiers = new List<Modifier>();
@@ -60,12 +62,14 @@ public class GameScene : Scene
 
     public override void UnloadContent()
     {
+        // Restore the previous exit on escape setting when leaving the scene
         Core.ExitOnEscape = _previousExitOnEscape;
         base.UnloadContent();
     }
 
     public override void LoadContent()
     {
+        // Load the texture atlas and create sprites for the paddles and balls
         TextureAtlas atlas = TextureAtlas.FromFile(Core.Content, "images/atlas-definition.xml");
         Sprite paddleSprite = atlas.CreateSprite("paddle");
 
@@ -73,6 +77,7 @@ public class GameScene : Scene
 
         _leftPaddle = new Paddle(paddleSprite, new Vector2(50, Core.GraphicsDevice.Viewport.Height / 2 - 50), _paddleSpeed);
         _rightPaddle = new Paddle(paddleSprite, new Vector2(Core.GraphicsDevice.Viewport.Width - 50 - paddleSprite.Width, Core.GraphicsDevice.Viewport.Height / 2 - 50), _paddleSpeed);
+        // _balls is a list so we can add more balls when we get the multi-ball modifier
         _balls = new List<Ball>
         {
             new Ball(atlas.CreateSprite("ball"), new Vector2(Core.GraphicsDevice.Viewport.Width / 2, Core.GraphicsDevice.Viewport.Height / 2), 200f, hitSound)
@@ -107,6 +112,8 @@ public class GameScene : Scene
         bool leftMoveDown = GameController.LeftMoveDown();
         bool rightMoveUp = GameController.RightMoveUp();
         bool rightMoveDown = GameController.RightMoveDown();
+
+        // Update paddles and balls
 		_leftPaddle.Update(gameTime, leftMoveUp, leftMoveDown);
         _rightPaddle.Update(gameTime, rightMoveUp, rightMoveDown);
         foreach (var ball in _balls)
@@ -123,7 +130,7 @@ public class GameScene : Scene
         UpdateModifiers(gameTime);
         CheckHitOrMiss();
         HandleMissedBalls();
-        UpdatePaddleSpeed();
+        UpdateGameSpeed();
         CheckGameOver();
 	}
 	public override void Draw(GameTime gameTime)
@@ -148,8 +155,10 @@ public class GameScene : Scene
     {
         foreach (var modifier in _modifiers)
         {
+            // For every modifier, check every ball in play
             foreach (var ball in _balls)
             {
+                // MultiBall is handled seperately because it creates a new ball, which we don't want to do for every ball in play
                 if (modifier is ModMultiBall multiBall)
                 {
                     if (!ball.Bounds.Intersects(modifier.Bounds))
@@ -159,10 +168,10 @@ public class GameScene : Scene
                     modifier.OnCollision(ball);
                     break; // One pickup, one activation
                 }
-
+                // For all other modifiers, just update the modifier (collision detection is handled in the modifier's Update method)
                 modifier.Update(gameTime, ball);
             }
-
+            // Update the lifespan of the modifier and check if it has expired
             modifier.UpdateLifespan(gameTime);
 
             if (modifier.IsExpired)
@@ -171,9 +180,10 @@ public class GameScene : Scene
                 break;
             }
         }
-
+        // Add any pending balls to the main list of balls and clear the pending list
         _balls.AddRange(_pendingBalls);
         _pendingBalls.Clear();
+        // Increment the modifier spawn timer and check if it's time to spawn a new random modifier
         _modifierSpawnTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (_modifierSpawnTimer >= ModifierSpawnInterval)
         {
@@ -190,7 +200,9 @@ public class GameScene : Scene
         int y = _random.Next(100, Core.GraphicsDevice.Viewport.Height - 100);
         Vector2 position = new Vector2(x, y);
 
+        // Load the texture atlas and create a sprite for the modifier based on its type
         TextureAtlas atlas = TextureAtlas.FromFile(Core.Content, "images/atlas-definition.xml");
+        // Walls are handled separately because they have a different lifespan and appearance than other modifiers
         if (type == ModifierType.Wall)
         {
             Sprite wallSprite = atlas.CreateSprite("paddle");
@@ -198,7 +210,7 @@ public class GameScene : Scene
             _modifiers.Add(new ModWall(wallSprite, position, ModifierLifespan + 20f)); // Wall lasts longer than other modifiers
             return;
         }
-
+        // For all other modifiers, create a sprite based on the modifier type
         string modifierName = type switch
         {
             ModifierType.SpeedBoost => "speed_boost",
@@ -209,6 +221,7 @@ public class GameScene : Scene
         };
         Sprite modifierSprite = atlas.CreateSprite(modifierName);
         modifierSprite.Scale = new Vector2(2f, 2f);
+        // Add the modifier to the list of active modifiers based on its type
         switch (type)
         {
             case ModifierType.SpeedBoost:
@@ -256,6 +269,7 @@ public class GameScene : Scene
         _gameSceneUI.UpdateHighScoreText(_highScore);
     }
 
+    // Handle missed balls by respawning the last ball or removing it if there are multiple balls in play
     private void HandleMissedBalls()
     {
         for (int i = _balls.Count - 1; i >= 0; i--)
@@ -289,7 +303,7 @@ public class GameScene : Scene
         }
     }
 
-    private void UpdatePaddleSpeed()
+    private void UpdateGameSpeed()
     {
         // adjust speed at a constant rate based on score
         _paddleSpeed = 300f + (_score * 0.1f);
