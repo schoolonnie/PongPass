@@ -105,6 +105,7 @@ public class Core : Game
         ExitOnEscape = true;
     }
 
+    // Initializes the shared graphics, input, and audio services used by scenes.
     protected override void Initialize()
     {
         base.Initialize();
@@ -123,6 +124,7 @@ public class Core : Game
         Audio = new AudioController();
     }
 
+    // Releases shared audio resources before the base game unloads content.
     protected override void UnloadContent()
     {
         // Dispose of the audio controller.
@@ -131,6 +133,7 @@ public class Core : Game
         base.UnloadContent();
     }
 
+    // Updates input, handles scene transitions, and advances the active scene.
     protected override void Update(GameTime gameTime)
     {
         // Update the input manager.
@@ -159,7 +162,8 @@ public class Core : Game
 
         base.Update(gameTime);
     }
-        protected override void Draw(GameTime gameTime)
+    // Draws the active scene and hands the remaining frame to MonoGame.
+    protected override void Draw(GameTime gameTime)
     {
         // If there is an active scene, draw it.
         if (s_activeScene != null)
@@ -170,6 +174,7 @@ public class Core : Game
         base.Draw(gameTime);
     }
 
+    // Queues a scene change so it can be completed safely after the update cycle.
     public static void ChangeScene(Scene next)
     {
         // Only set the next scene value if it is not the same
@@ -180,6 +185,7 @@ public class Core : Game
         }
     }
 
+    // Disposes the current scene, initializes the next scene, and activates it.
     private static void TransitionScene()
     {
         // If there is an active scene, dispose of it.

@@ -78,6 +78,7 @@ public class GameSceneUI : ContainerRuntime
         AddChild(_gameOverPanel.Visual);
     }
 
+    // Creates the top-left score display.
     private TextRuntime CreateScoreText()
     {
         TextRuntime text = new TextRuntime();
@@ -91,6 +92,7 @@ public class GameSceneUI : ContainerRuntime
         return text;
     }
 
+    // Creates the top-right high-score display.
     private TextRuntime CreateHighScoreText()
     {
         TextRuntime text = new TextRuntime();
@@ -104,6 +106,7 @@ public class GameSceneUI : ContainerRuntime
         return text;
     }
 
+    // Builds the pause panel and its resume and quit controls.
     private Panel CreatePausePanel()
     {
         Panel panel = new Panel();
@@ -151,6 +154,7 @@ public class GameSceneUI : ContainerRuntime
         return panel;
     }
 
+    // Builds the game-over panel and its high-score, retry, and quit controls.
     private Panel CreateGameOverPanel()
     {
         Panel panel = new Panel();
@@ -207,6 +211,7 @@ public class GameSceneUI : ContainerRuntime
         return panel;
     }
 
+    // Plays UI feedback, hides the pause panel, and raises the resume event.
     private void OnResumeButtonClicked(object sender, EventArgs args)
     {
         // Button was clicked, play the ui sound effect for auditory feedback.
@@ -222,6 +227,7 @@ public class GameSceneUI : ContainerRuntime
         }
     }
 
+    // Plays UI feedback, hides the game-over panel, and raises the retry event.
     private void OnRetryButtonClicked(object sender, EventArgs args)
     {
         // Button was clicked, play the ui sound effect for auditory feedback.
@@ -237,6 +243,7 @@ public class GameSceneUI : ContainerRuntime
         }
     }
 
+    // Plays UI feedback, hides active panels, and raises the quit event.
     private void OnQuitButtonClicked(object sender, EventArgs args)
     {
         // Button was clicked, play the ui sound effect for auditory feedback.
@@ -253,6 +260,7 @@ public class GameSceneUI : ContainerRuntime
         }
     }
 
+    // Plays UI feedback whenever a focused control receives keyboard or gamepad focus.
     private void OnElementGotFocus(object sender, EventArgs args)
     {
         // A ui element that can receive focus has received focus, play the

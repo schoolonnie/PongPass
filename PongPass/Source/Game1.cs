@@ -7,10 +7,12 @@ namespace PongPass;
 
 public class Game1 : Core
 {
+    // Configures the desktop game window and delegates startup to the scene system.
     public Game1() : base("PongPass", 1280, 720, false)
     {
     }
 
+    // Initializes Gum UI support and starts the title scene.
     protected override void Initialize()
     {
         base.Initialize();
@@ -18,6 +20,7 @@ public class Game1 : Core
         ChangeScene(new TitleScene());
     }
 
+    // Registers Gum controls and navigation behavior for this MonoGame application.
     private void InitializeGum()
     {
         // Initialize the Gum service. The second parameter specifies

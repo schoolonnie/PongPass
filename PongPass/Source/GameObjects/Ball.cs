@@ -33,6 +33,7 @@ public class Ball
 
     private float _doublePointsDuration = 20f; // Duration for double points effect in seconds
 
+    // Creates a ball with a sprite, position, initial speed, collision sound, and optional direction.
     public Ball(Sprite sprite, Vector2 position, float speed, SoundEffect hitSound, Vector2? velocity = null)
     {
         _sprite = sprite;
@@ -53,6 +54,7 @@ public class Ball
     public bool MissedPaddle { get; set; } = false;
     public bool DoublePoints { get; set; } = false;
 
+    // Resets the ball to the center and clears its missed and aiming state.
     public void Respawn()
     {
         _position = new Vector2(
@@ -63,24 +65,28 @@ public class Ball
         MissedPaddle = false;
     }
 
+    // Starts a temporary speed boost effect.
     public void ApplySpeedBoost()
     {
         _speedBoostTimer = SpeedModifierDuration;
         RefreshSpeed();
     }
 
+    // Starts a temporary slow-down effect.
     public void ApplySlowDown()
     {
         _slowDownTimer = SpeedModifierDuration;
         RefreshSpeed();
     }
 
+    // Changes the unmodified speed while preserving any active modifiers.
     public void SetBaseSpeed(float speed)
     {
         _baseSpeed = speed;
         RefreshSpeed();
     }
 
+    // Moves the ball, resolves boundaries and paddle collisions, and tracks aiming and miss states.
     public void Update(
         GameTime gameTime,
         Paddle leftPaddle,
@@ -152,6 +158,7 @@ public class Ball
 
     }
 
+    // Attempts to bounce the ball from a rectangular in-game obstacle.
     public bool BounceOffObstacle(Rectangle obstacleBounds)
     {
         if (_velocity.X == 0)
@@ -169,6 +176,7 @@ public class Ball
         return true;
     }
 
+    // Resolves a swept collision against a paddle or wall and reverses horizontal motion.
     private bool ResolvePaddleCollision(Vector2 previousPosition, Rectangle paddleBounds, bool movingLeft)
     {
         Rectangle ballBounds = Bounds;
@@ -199,11 +207,13 @@ public class Ball
         return true;
     }
 
+    // Draws the ball at its current position.
     public void Draw()
     {
         _sprite.Draw(Core.SpriteBatch, _position);
     }
 
+    // Updates the double-points countdown and reports whether the effect remains active.
     private bool IsDoublePointsTimer(GameTime gameTime)
     {
         if (DoublePoints)
@@ -218,6 +228,7 @@ public class Ball
         return DoublePoints;
     }
 
+    // Counts down speed modifiers and refreshes the effective ball speed.
     private void UpdateSpeed(GameTime gameTime)
     {
         float elapsedSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -227,6 +238,7 @@ public class Ball
         RefreshSpeed();
     }
 
+    // Combines active speed modifiers with the ball's base speed.
     private void RefreshSpeed()
     {
         float multiplier = 1f;
@@ -238,6 +250,7 @@ public class Ball
         _speed = _baseSpeed * multiplier;
     }
 
+    // Steers the ball toward the corner controlled by the player who last hit it.
     private void UpdateAim(
         GameTime gameTime,
         bool leftAimUp,

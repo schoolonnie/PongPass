@@ -44,6 +44,7 @@ public class GameScene : Scene
     private const int PointsPerMiss = 100; // points deducted for missing the ball
     private const float ModifierLifespan = 20f; // seconds
 
+    // Initializes scene state, gameplay objects, and the game UI.
 	public override void Initialize()
     {
         // Make sure game pauses on esc, not exit
@@ -60,6 +61,7 @@ public class GameScene : Scene
         InitializeUI();
     }
 
+    // Restores the escape-key behavior that was active before entering the scene.
     public override void UnloadContent()
     {
         // Restore the previous exit on escape setting when leaving the scene
@@ -67,6 +69,7 @@ public class GameScene : Scene
         base.UnloadContent();
     }
 
+    // Loads paddle and ball assets and creates the initial gameplay entities.
     public override void LoadContent()
     {
         // Load the texture atlas and create sprites for the paddles and balls
@@ -84,6 +87,7 @@ public class GameScene : Scene
         };
     }
 
+    // Processes pause and input state, then updates paddles, balls, modifiers, and scoring.
 	public override void Update(GameTime gameTime)
 	{
         // Ensure the UI is always updated
@@ -133,6 +137,7 @@ public class GameScene : Scene
         UpdateGameSpeed();
         CheckGameOver();
 	}
+    // Renders the paddles, balls, modifiers, and game UI.
 	public override void Draw(GameTime gameTime)
 	{
 		Core.GraphicsDevice.Clear(Color.Black);
@@ -151,6 +156,7 @@ public class GameScene : Scene
         _gameSceneUI.Draw();
 	}
 
+    // Updates modifiers, activates pickups, removes expired modifiers, and schedules new ones.
     private void UpdateModifiers(GameTime gameTime)
     {
         foreach (var modifier in _modifiers)
@@ -193,6 +199,7 @@ public class GameScene : Scene
         }
     }
 
+    // Creates a random-position modifier of the requested type.
     private void SpawnModifier(ModifierType type)
     {
         // Randomly choose a position for the modifier
@@ -239,6 +246,7 @@ public class GameScene : Scene
         }
     }
 
+    // Applies hit and miss score changes and refreshes the UI displays.
     private void CheckHitOrMiss()
     {
         foreach (var ball in _balls)
@@ -269,7 +277,7 @@ public class GameScene : Scene
         _gameSceneUI.UpdateHighScoreText(_highScore);
     }
 
-    // Handle missed balls by respawning the last ball or removing it if there are multiple balls in play
+    // Handles missed balls by respawning the solo ball or removing extra balls.
     private void HandleMissedBalls()
     {
         for (int i = _balls.Count - 1; i >= 0; i--)
@@ -289,6 +297,7 @@ public class GameScene : Scene
         }
     }
 
+    // Alternates between playing and paused states and updates the pause panel.
     private void TogglePause()
     {
         if (_gameState == GameState.Playing)
@@ -303,6 +312,7 @@ public class GameScene : Scene
         }
     }
 
+    // Increases paddle and ball speeds according to the current score.
     private void UpdateGameSpeed()
     {
         // adjust speed at a constant rate based on score
@@ -317,6 +327,7 @@ public class GameScene : Scene
         }
     }
 
+    // Ends the game when the score is no longer positive.
     private void CheckGameOver()
     {
         if (_score <= 0)
@@ -326,21 +337,25 @@ public class GameScene : Scene
         }
     }
 
+    // Resumes play when the pause panel's resume button is activated.
     private void HandleResumeButtonClicked(object sender, EventArgs e)
     {
         _gameState = GameState.Playing;
     }
 
+    // Returns to the title scene when the quit button is activated.
     private void HandleQuitButtonClicked(object sender, EventArgs e)
     {
         Core.ChangeScene(new TitleScene());
     }
 
+    // Restarts the game scene when the retry button is activated.
     private void HandleRetryButtonClicked(object sender, EventArgs e)
     {
         Core.ChangeScene(new GameScene());
     }
 
+    // Clears stale Gum elements and wires the gameplay UI button events.
     private void InitializeUI()
     {
         Gum.GumService.Default.Root.Children.Clear();

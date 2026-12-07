@@ -17,6 +17,7 @@ public sealed class TitleScene : Scene
 	private SoundEffect _uiSoundEffect;
 	private Panel _titleScreenButtonsPanel;
 
+	// Initializes scene UI after the base scene load cycle completes.
 	public override void Initialize()
 	{
 		// LoadContent is called during base.Initialize().
@@ -25,12 +26,14 @@ public sealed class TitleScene : Scene
 		InitializeUI();
 	}
 
+	// Loads the sound effect used for title-screen interactions.
 	public override void LoadContent()
 	{
 		// Load the sound effect for UI interactions
 		_uiSoundEffect = Core.Content.Load<SoundEffect>("audio/ui");
 	}
 
+	// Starts the game from keyboard input and updates the Gum UI service.
 	public override void Update(GameTime gameTime)
 	{
 		if (Core.Input.Keyboard.WasKeyJustPressed(Keys.Enter) ||
@@ -41,12 +44,14 @@ public sealed class TitleScene : Scene
 		Gum.GumService.Default.Update(gameTime);
 	}
 
+	// Clears the screen and draws the title scene UI.
 	public override void Draw(GameTime gameTime)
 	{
 		Core.GraphicsDevice.Clear(Color.CadetBlue);
 		Gum.GumService.Default.Draw();
 	}
 
+	// Builds the title text, start button, and their container layout.
 	private void CreateTitlePanel()
 	{
 		// Create a panel to hold the title text
@@ -81,6 +86,7 @@ public sealed class TitleScene : Scene
 		startButton.IsFocused = true;
 	}
 
+	// Plays UI feedback and changes to the game scene when Start is activated.
 	private void HandleStartClicked(object sender, EventArgs e)
 	{
 		// A UI interaction occurred, play the sound effect
@@ -90,6 +96,7 @@ public sealed class TitleScene : Scene
 		Core.ChangeScene(new GameScene());
 	}
 
+	// Clears previous Gum elements and creates a fresh title screen.
 	private void InitializeUI()
 	{
 		// Clear out any previous UI in case we came here from
